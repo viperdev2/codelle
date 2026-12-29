@@ -1,0 +1,113 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeÎle</title>
+<meta name="claude:search" content="A French study game for S1 algorithmics. Explore floating pixel islands, write and run pseudo-code and Python, and drill arrays with a companion computer named Bit.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--d:#0F2A2E;--f:#1E3F42;--s:#8FA99A;--w:#F7F6F2;--c:#E05A47;--g:#F2B84B}
+*{box-sizing:border-box}body{margin:0;background:var(--d) url(a/desktop.webp) bottom/cover fixed;font:16px/1.5 'Plus Jakarta Sans',sans-serif;color:var(--d);padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+@media(max-width:700px){body{background-image:url(a/mobile.webp)}}
+header,nav{display:flex;gap:14px;align-items:center;background:var(--d);color:var(--w)}
+header{margin:10px auto;max-width:960px;border-radius:14px;padding:6px 14px;font-weight:600;font-size:14px}header img{width:44px}header i{flex:1;height:8px;background:var(--f);border-radius:4px;overflow:hidden}header b{display:block;height:100%;background:var(--g)}
+nav{position:fixed;bottom:0;left:0;right:0;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+main{max-width:960px;margin:auto;padding:0 12px}
+h1,h2{font-family:'Pixelify Sans',monospace;line-height:1.15;margin:.3em 0}h1{font-size:clamp(30px,6vw,52px);text-align:center}
+button{font:600 14px 'Plus Jakarta Sans',sans-serif;border:0;border-radius:9px;padding:9px 14px;background:var(--f);color:var(--w);cursor:pointer}.go{background:var(--c)}.k{background:#e4e8e0;color:var(--d);padding:6px 9px;font-family:'JetBrains Mono'}
+.map{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.is{background:none;color:var(--d);width:180px}.is img{width:100%;image-rendering:pixelated;transition:transform .3s}.is:hover img{transform:translateY(-6px)}.is:disabled{opacity:.55;cursor:default}
+.card{background:var(--w);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 8px 30px #0f2a2e33}
+.tag{display:inline-block;background:var(--g);border-radius:6px;padding:2px 8px;font-weight:800;font-size:13px;margin-right:8px}
+pre,textarea,code{font:14px/1.6 'JetBrains Mono',monospace}pre,textarea{width:100%;background:var(--d);color:var(--w);border:0;border-radius:10px;padding:12px;overflow:auto;white-space:pre}textarea{min-height:260px;tab-size:2}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}input{font:16px 'JetBrains Mono';width:64px;padding:6px;border:2px solid var(--s);border-radius:8px}
+.li{display:flex;justify-content:space-between;width:100%;text-align:left;margin-bottom:6px}
+#fb{font-weight:600;white-space:pre-wrap}#bit{width:110px;float:right;image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header id="hud"></header><main id="m"></main>
+<nav><button onclick="map()">Carte</button><button onclick="list()">Tableaux</button><button onclick="bit()">Bit et réglages</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+let S={xp:0,coins:0,combo:0,mute:false,done:{}};try{Object.assign(S,JSON.parse(localStorage.getItem('bit1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bit1',JSON.stringify(S))}catch(e){}hud()};
+let ac;function snd(f){if(S.mute)return;ac=ac||new AudioContext;f.forEach((h,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=h;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.16)})}
+document.addEventListener('click',e=>{if(e.target.closest('button'))snd([330])});
+function hud(){$('hud').innerHTML=`<img src="a/idle.webp" alt="Bit">Niv. ${1+(S.xp/100|0)}<i><b style="width:${S.xp%100}%"></b></i><span>Série ${S.combo}</span><span>${S.coins} pièces</span><button onclick="S.mute=!S.mute;save()">${S.mute?'Son coupé':'Son actif'}</button>`}
+/* pseudo-code → JavaScript */
+const X=e=>e.split(/("[^"]*")/).map((p,i)=>i%2?p:p.replace(/<>|≠/g,'!=').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/(?<![<>!=])=(?!=)/g,'==').replace(/([\w\]\)]+)\s*\bDIV\b\s*(\w+)/gi,'Math.trunc($1/$2)').replace(/\bMOD\b/gi,'%').replace(/\bET\b/gi,'&&').replace(/\bOU\b/gi,'||').replace(/\bNON\b/gi,'!').replace(/\bVrai\b/gi,'true').replace(/\bFaux\b/gi,'false')).join('');
+function algo(src,env){
+let L=src.replace(/<-/g,'←').replace(/’/g,"'").split('\n').map(l=>l.replace(/\/\/.*/,'').trim());
+const d=L.findIndex(l=>/^d[ée]but$/i.test(l));if(d>=0)L=L.slice(d+1);
+const V=new Set,G='if(++_n>20000)throw "Boucle infinie";';
+const js=L.map((l,n)=>{let m;
+if(!l||/^(fin|algorithme.*)$/i.test(l))return'';
+if(m=l.match(/^Pour\s+(\w+)\s*(?:←|allant de)\s*(.+?)\s+à\s+(.+?)\s+Faire$/i)){V.add(m[1]);return`for(${m[1]}=${X(m[2])};${m[1]}<=${X(m[3])};${m[1]}++){${G}`}
+if(m=l.match(/^Tant\s*que\s+(.+?)\s+Faire$/i))return`while(${X(m[1])}){${G}`;
+if(/^R[ée]p[ée]ter$/i.test(l))return`do{${G}`;
+if(m=l.match(/^Jusqu['’ ]?[àa]\s+(.+)$/i))return`}while(!(${X(m[1])}));`;
+if(m=l.match(/^Sinon\s*Si\s+(.+?)\s+Alors$/i))return`}else if(${X(m[1])}){`;
+if(m=l.match(/^Si\s+(.+?)\s+Alors$/i))return`if(${X(m[1])}){`;
+if(/^Sinon$/i.test(l))return'}else{';
+if(/^Fin\s*(Si|Pour|Tant\s*Que)$/i.test(l))return'}';
+if(m=l.match(/^(?:É|E|é)crire\s*\((.*)\)$/i))return`W(${X(m[1])});`;
+if(m=l.match(/^Lire\s*\(\s*((\w+).*?)\s*\)$/i)){if(m[1]==m[2])V.add(m[2]);return`${m[1]}=R();`}
+if(m=l.match(/^(\w+)(\s*\[.+\])?\s*←\s*(.+)$/)){if(!m[2])V.add(m[1]);return`${m[1]}${m[2]||''}=${X(m[3])};`}
+throw`Ligne non reconnue : « ${l} »`}).join('\n');
+const out=[],inp=[...(env.in||[])],o={},[lo,hi]=env.r;
+for(let k=lo;k<=hi;k++)o[k]=env.T?env.T[k-lo]:0;
+const chk=k=>{if(typeof k=='string'&&!(k in o))throw`Indice ${k} hors bornes (${lo}..${hi})`};
+const T=new Proxy(o,{get:(t,k)=>(chk(k),t[k]),set:(t,k,v)=>(chk(k),t[k]=v,true)});
+V.delete('T');V.delete('N');
+new Function('T','N','W','R',`let _n=0;${V.size?'var '+[...V]+';':''}\n${js}`)(T,hi-lo+1,(...a)=>a.forEach(v=>{if(typeof v!='string')out.push(v)}),()=>{if(!inp.length)throw'Lire() de trop';return inp.shift()});
+return{out,T:Object.values(o)}}
+function py(src,env){let s='';Sk.configure({output:t=>s+=t,__future__:Sk.python3,execLimit:3000,read:f=>Sk.builtinFiles.files[f]});
+Sk.importMainWithBody('<stdin>',false,`T=${JSON.stringify(env.T)}\n${src}`);return{out:(s.match(/-?\d+(\.\d+)?/g)||[]).map(Number),T:[]}}
+const P=(a,b)=>`Pour i ← ${a} à ${b} Faire`;
+/* exercices */
+const E=[
+{n:'Devinette 1 : remplis la trace',src:'Série 4, ex. 1',b:1,q:'Que contient chaque case ?',code:`${P(1,5)}\n  Nb[i] <- i * i\n  Ecrire(Nb[i])\nFinPour`,tr:[1,4,9,16,25],why:'Nb[i] reçoit le carré de l’indice.'},
+{n:'Devinette 2 : remplis la trace',src:'Série 4, ex. 2',b:1,q:'Donne Suite[1] à Suite[8].',code:`Suite[1] <- 1\nSuite[2] <- 1\n${P(3,8)}\n  Suite[i] <- Suite[i-1] + Suite[i-2]\nFinPour`,tr:[1,1,2,3,5,8,13,21],why:'Chaque case est la somme des deux précédentes (Fibonacci). Sans Ecrire, rien ne s’affiche.'},
+{n:'Remplir puis afficher',src:'Cours §7.1, ex. 1',b:0,q:'Lis les N entiers de T, puis affiche-les tous. N est déjà défini.',sol:`${P(0,'N-1')}\n  Lire(T[i])\nFinPour\n${P(0,'N-1')}\n  Ecrire(T[i])\nFinPour`,t:[{r:[0,4],in:[4,9,2,7,5]}],why:'Une boucle pour lire, une pour afficher. Le dernier indice est N-1.'},
+{n:'Températures négatives et positives',src:'Série 4, ex. 3',b:1,q:'T[1..N] est rempli. Affiche le nombre de négatives, puis de positives (0 compte comme positive).',sol:`neg <- 0\npos <- 0\n${P(1,'N')}\n  Si T[i] < 0 Alors\n    neg <- neg + 1\n  Sinon\n    pos <- pos + 1\n  FinSi\nFinPour\nEcrire(neg, pos)`,t:[{r:[1,5],T:[-3,12,0,-7,25]},{r:[1,4],T:[1,-1,-2,-3]}],why:'Deux compteurs initialisés à 0. Ici le zéro va dans le Sinon.'},
+{n:'Somme et moyenne',src:'Cours §7.1, ex. 2',b:0,q:'T[0..N-1] est rempli. Affiche la somme puis la moyenne.',sol:`S <- 0\n${P(0,'N-1')}\n  S <- S + T[i]\nFinPour\nEcrire(S, S / N)`,t:[{r:[0,4],T:[10,20,30,40,50]},{r:[0,3],T:[1,2,2,2]}],why:'S part de 0. La moyenne se calcule après la boucle.'},
+{n:'Chasse au bug : notes',src:'Série 4, ex. 4',b:1,q:'Corrige : ce code doit afficher le maximum, le minimum et la moyenne des notes T[1..N].',start:`max <- 0\nmin <- 0\nsomme <- 0\n${P(1,'N')}\n  Si T[i] > max Alors\n    max <- T[i]\n  FinSi\n  Si T[i] < min Alors\n    min <- T[i]\n  FinSi\n  somme <- T[i]\nFinPour\nEcrire(max, min, somme / N)`,sol:`max <- T[1]\nmin <- T[1]\nsomme <- 0\n${P(1,'N')}\n  Si T[i] > max Alors\n    max <- T[i]\n  FinSi\n  Si T[i] < min Alors\n    min <- T[i]\n  FinSi\n  somme <- somme + T[i]\nFinPour\nEcrire(max, min, somme / N)`,t:[{r:[1,4],T:[12,15,8,18]},{r:[1,3],T:[-5,-2,-9]}],why:'max et min partent de la première case, jamais de 0. La somme s’accumule.'},
+{n:'Compter les strictement positifs',src:'Cours §7.1, ex. 4',b:0,q:'Affiche le nombre d’éléments strictement positifs de T[0..N-1].',sol:`c <- 0\n${P(0,'N-1')}\n  Si T[i] > 0 Alors\n    c <- c + 1\n  FinSi\nFinPour\nEcrire(c)`,t:[{r:[0,5],T:[-3,5,0,8,-2,4]},{r:[0,2],T:[0,0,1]}],why:'Strictement : > 0. Le zéro ne compte pas, contrairement à Série 4 ex. 3.'},
+{n:'Parsons : inverser le tableau',src:'Cours §7.1, ex. 5',b:0,q:'Remets les lignes dans l’ordre (sans second tableau).',parsons:1,sol:`${P(0,'(N DIV 2)-1')}\n  temp <- T[i]\n  T[i] <- T[N-1-i]\n  T[N-1-i] <- temp\nFinPour`,t:[{r:[0,4],T:[1,2,3,4,5]},{r:[0,3],T:[7,1,9,4]}],why:'On s’arrête à la moitié, sinon on inverse deux fois. En base 1, le miroir est T[N+1-i].'},
+{n:'Produit des valeurs',src:'Examen, algo ex. 3',b:0,q:'Affiche le produit des éléments de T[0..N-1].',sol:`p <- 1\n${P(0,'N-1')}\n  p <- p * T[i]\nFinPour\nEcrire(p)`,t:[{r:[0,3],T:[2,3,4,5]},{r:[0,2],T:[-1,6,2]}],why:'Un produit part de 1, jamais de 0.'},
+{n:'Chasse au bug : tableau trié ?',src:'Examen, algo ex. 3',b:0,q:'Ce test (ordre croissant) sort des bornes. Corrige-le. Il affiche 1 si trié, 0 sinon.',start:`trie <- 1\n${P(0,'N-1')}\n  Si T[i] > T[i+1] Alors\n    trie <- 0\n  FinSi\nFinPour\nEcrire(trie)`,sol:`trie <- 1\n${P(0,'N-2')}\n  Si T[i] > T[i+1] Alors\n    trie <- 0\n  FinSi\nFinPour\nEcrire(trie)`,t:[{r:[0,3],T:[1,3,3,9]},{r:[0,3],T:[5,1,7,8]},{r:[0,2],T:[1,4,2]}],why:'On compare T[i] et T[i+1], donc i s’arrête à N-2.'},
+{n:'Traduction en Python : somme',src:'Cours §2.5',b:0,py:1,q:'La liste T existe déjà. Affiche la somme de ses éléments avec une boucle, sans sum().',sol:`S = 0\nfor i in range(len(T)):\n    S = S + T[i]\nprint(S)`,t:[{T:[10,20,30]},{T:[-4,9,1,1]}],why:'range(len(T)) donne les indices 0 à len(T)-1.'}];
+let cur,ord,hint;
+function map(){$('m').innerHTML='<h1>Les îles de l’algo</h1><div class="map">'+['Bases et conditions','Boucles algo','Boucles Python','Les tableaux','Examen blanc'].map((n,i)=>`<button class="is" ${i==3?'onclick="list()"':'disabled'}><img src="a/i${i+1}.webp" alt=""><br>${n}<br><small>${i==3?Object.keys(S.done).length+'/'+E.length+' réussis':'Bientôt'}</small></button>`).join('')+'</div>'}
+let badge=e=>`<span class="tag">Indices ${e.b?'1 → N':'0 → N-1'}</span><small>${e.src}</small>`;
+function list(){$('m').innerHTML=`<div class="card"><h2>Île 4 : les tableaux</h2><details><summary>Fiche express</summary><pre>T : tableau[0..4] d’entiers   (cours)
+Nb : tableau[1..5] d’entiers  (Série 4)
+
+Somme    S <- 0     puis S <- S + T[i]
+Produit  p <- 1     puis p <- p * T[i]
+Max/Min  <- première case, puis comparer
+Trié     comparer T[i] et T[i+1], i jusqu’à l’avant-dernier</pre></details></div><div class="card">${E.map((e,i)=>`<button class="li" onclick="open_(${i})"><span>${S.done[i]?'✓ ':''}${e.n}</span><small>${e.b?'base 1':'base 0'}</small></button>`).join('')}</div>`}
+function open_(i){cur=i;hint=0;const e=E[i];let h=`<div class="card"><img id="bit" src="a/thinking.webp" alt="Bit">${badge(e)}<h2>${e.n}</h2><p>${e.q}</p>`;
+if(e.tr)h+=`<pre>${e.code}</pre><div class="row">${e.tr.map((v,k)=>`<label>[${k+1}] <input inputmode="numeric"></label>`).join('')}</div>`;
+else if(e.parsons){ord=e.sol.split('\n').map((l,k)=>l.trim()).reverse();[ord[0],ord[2]]=[ord[2],ord[0]];h+='<div id="pa"></div>'}
+else h+=`<div class="row">${['←','T[i]','Pour ','FinPour','TantQue ','FinTantQue','Si  Alors','FinSi','Ecrire()','range(','len(','  '].map(k=>`<button class="k" data-k="${k}">${k.trim()||'Indenter'}</button>`).join('')}</div><textarea id="ed" spellcheck="false" autocapitalize="off" placeholder="${e.py?'# Python':'// Pseudo-code, une instruction par ligne'}">${e.start||''}</textarea>`;
+$('m').innerHTML=h+`<div class="row"><button class="go" onclick="check()">Vérifier</button><button onclick="help()">Indice</button><button onclick="list()">Liste</button></div><p id="fb" aria-live="polite"></p></div>`;
+if(e.parsons)pa();
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const t=$('ed');t.setRangeText(b.dataset.k,t.selectionStart,t.selectionEnd,'end');t.focus()});
+const t=$('ed');if(t)t.onkeydown=ev=>{if(ev.key=='Tab'){ev.preventDefault();t.setRangeText('  ',t.selectionStart,t.selectionEnd,'end')}};scrollTo(0,0)}
+function pa(){$('pa').innerHTML=ord.map((l,k)=>`<div class="row"><button class="k" onclick="mv(${k},-1)" aria-label="Monter">↑</button><button class="k" onclick="mv(${k},1)" aria-label="Descendre">↓</button><code>${l}</code></div>`).join('')}
+function mv(k,d){if(ord[k+d]){[ord[k],ord[k+d]]=[ord[k+d],ord[k]];pa()}}
+function help(){const e=E[cur];hint++;S.combo=0;save();$('fb').textContent=hint==1?e.why:e.tr?'Solution : '+e.tr.join(', '):'Modèle'+(e.src.startsWith('Série')||e.src.startsWith('Cours')?' d’après le cours':' (rédigé par moi, pas un corrigé officiel)')+' :\n'+e.sol}
+function check(){const e=E[cur];let err='';try{
+if(e.tr){const bad=[...document.querySelectorAll('input')].map((x,k)=>x.value.trim()!==''&&+x.value==e.tr[k]?0:k+1).filter(Boolean);if(bad.length)err='À revoir : cases '+bad.join(', ')}
+else{const src=e.parsons?ord.join('\n'):$('ed').value,run=e.py?py:algo;
+if(!e.parsons&&!(e.py?/\b(for|while)\b/:/Pour|Tant|R[ée]p[ée]ter/i).test(src))throw'Il faut une boucle.';
+if(e.py&&/\bsum\s*\(/.test(src))throw'Sans sum().';
+for(const t of e.t){const a=run(src,t),x=run(e.sol,t),got=a.out.slice(-x.out.length);
+if(String(got)!=String(x.out)||String(a.T)!=String(x.T)){err=`Test ${t.T?'T = ['+t.T+']':'saisie '+t.in}\nAttendu : ${x.out.length?x.out.join(', '):'T = ['+x.T+']'}\nObtenu : ${x.out.length?got.join(', ')||'rien':'T = ['+a.T+']'}`;break}}}
+}catch(x){err=String(x)}
+const b=$('bit');if(err){S.combo=0;snd([110]);b.src='a/idle.webp';$('fb').textContent=err}else{S.combo++;snd([523,659,784].map(f=>f+Math.min(S.combo,8)*30));b.src='a/happy.webp';const first=!S.done[cur];if(first){S.done[cur]=1;S.xp+=hint?10:25;S.coins+=hint?2:5}
+if(Object.keys(S.done).length==E.length){b.src='a/levelup.webp';snd([523,659,784,1047])}
+$('fb').textContent=(first?'Réussi ! ':'Encore juste. ')+e.why}save()}
+function bit(){$('m').innerHTML=`<div class="card"><h2>Bit et réglages</h2><img src="a/idle.webp" alt="Bit" width="160"><p>La boutique arrive dans une prochaine passe. Tes pièces sont gardées.</p><button class="go" id="rz">Réinitialiser ma progression</button></div>`;
+let n=0;$('rz').onclick=ev=>{if(n++){S={xp:0,coins:0,combo:0,mute:S.mute,done:{}};save();map()}else ev.target.textContent='Toucher encore pour confirmer'}}
+hud();map();
+</script><script src="p2.js"></script><script src="p3.js"></script><script src="p4.js"></script></body></html>
